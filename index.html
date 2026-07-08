@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 반 영화 제출</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --bg:#14132B;
+    --bg-2:#1B1A38;
+    --card:#1F1E3D;
+    --card-line:#332F63;
+    --yellow:#FFC64B;
+    --red:#FF5A5F;
+    --teal:#2FD9C6;
+    --text:#F5F3EE;
+    --muted:#B0AEDB;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,198,75,0.10), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(47,217,198,0.10), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Poppins', sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+
+  .stage{
+    width:100%;
+    max-width:520px;
+  }
+
+  /* ---- Clapperboard header ---- */
+  .clapper{
+    position:relative;
+    border-radius:18px 18px 0 0;
+    overflow:hidden;
+    transform-origin:bottom left;
+    animation: clap 0.7s cubic-bezier(.2,1.4,.4,1) 0.1s both;
+  }
+
+  @keyframes clap{
+    0%{ transform: rotate(-14deg); }
+    60%{ transform: rotate(2deg); }
+    100%{ transform: rotate(0deg); }
+  }
+
+  .clapper-stripes{
+    height:34px;
+    background: repeating-linear-gradient(
+      -35deg,
+      #191830 0 22px,
+      #FFC64B 22px 44px
+    );
+    border-bottom:3px solid #0F0E22;
+  }
+
+  .clapper-body{
+    background: linear-gradient(180deg, #26244C 0%, #1F1E3D 100%);
+    padding:26px 28px 22px;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.28em;
+    color:var(--teal);
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+
+  h1{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:44px;
+    letter-spacing:0.03em;
+    margin:0 0 6px;
+    line-height:1;
+    color:var(--yellow);
+  }
+
+  .subtitle{
+    margin:0;
+    color:var(--muted);
+    font-size:13.5px;
+  }
+
+  /* ---- Ticket stub divider ---- */
+  .stub-divider{
+    position:relative;
+    height:22px;
+    background:var(--card);
+  }
+  .stub-divider::before,
+  .stub-divider::after{
+    content:"";
+    position:absolute;
+    top:-11px;
+    width:22px;
+    height:22px;
+    background:var(--bg);
+    border-radius:50%;
+  }
+  .stub-divider::before{ left:-11px; }
+  .stub-divider::after{ right:-11px; }
+  .stub-dash{
+    position:absolute;
+    top:9px;
+    left:22px;
+    right:22px;
+    border-top:2px dashed #3B376F;
+  }
+
+  /* ---- Card with filmstrip edges ---- */
+  .card{
+    position:relative;
+    background:var(--card);
+    border-radius:0 0 18px 18px;
+    padding:26px 30px 30px;
+    box-shadow:0 24px 60px -20px rgba(0,0,0,0.6);
+  }
+
+  .card::before,
+  .card::after{
+    content:"";
+    position:absolute;
+    top:0; bottom:0;
+    width:16px;
+    background-image: radial-gradient(circle, #0F0E22 3.5px, transparent 3.6px);
+    background-size: 16px 22px;
+    background-repeat: repeat-y;
+    background-position: center;
+    opacity:0.55;
+  }
+  .card::before{ left:6px; }
+  .card::after{ right:6px; }
+
+  .field{
+    margin:0 12px 18px;
+  }
+
+  .scene-label{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    color:var(--red);
+    text-transform:uppercase;
+    margin:0 0 4px;
+  }
+
+  label.field-title{
+    display:block;
+    font-weight:600;
+    font-size:14.5px;
+    margin-bottom:8px;
+    color:var(--text);
+  }
+
+  input[type="text"], textarea{
+    width:100%;
+    background:#151430;
+    border:1.5px solid var(--card-line);
+    border-radius:10px;
+    padding:12px 14px;
+    color:var(--text);
+    font-family:'Poppins', sans-serif;
+    font-size:14.5px;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  input[type="text"]:focus, textarea:focus{
+    border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(47,217,198,0.18);
+  }
+  textarea{ resize:vertical; min-height:72px; line-height:1.5; }
+  input::placeholder, textarea::placeholder{ color:#635F94; }
+
+  .error-msg{
+    display:none;
+    color:var(--red);
+    font-size:12px;
+    margin-top:6px;
+    font-family:'Space Mono', monospace;
+  }
+  .field.invalid input, .field.invalid textarea{
+    border-color:var(--red);
+  }
+  .field.invalid .error-msg{ display:block; }
+
+  .submit-btn{
+    width:calc(100% - 24px);
+    margin:6px 12px 0;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(135deg, var(--red), #ff8a5c);
+    color:#1B1A38;
+    font-family:'Bebas Neue', sans-serif;
+    font-size:19px;
+    letter-spacing:0.06em;
+    cursor:pointer;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .submit-btn:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .submit-btn:active{ transform:translateY(0); }
+  .submit-btn:disabled{ opacity:0.6; cursor:progress; }
+
+  .note{
+    margin:14px 12px 0;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+
+  /* ---- Success state ---- */
+  .success{
+    display:none;
+    text-align:center;
+    padding:6px 12px 4px;
+  }
+  .success.show{ display:block; }
+  .success .check{
+    width:56px; height:56px;
+    margin:4px auto 14px;
+    border-radius:50%;
+    background:var(--teal);
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px;
+    color:#0F0E22;
+  }
+  .success h2{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:28px;
+    letter-spacing:0.03em;
+    color:var(--yellow);
+    margin:0 0 8px;
+  }
+  .success p{
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.6;
+    margin:0 0 22px;
+  }
+  .upload-btn{
+    display:inline-block;
+    text-decoration:none;
+    padding:14px 22px;
+    border-radius:10px;
+    background:linear-gradient(135deg, var(--teal), #6fe8d6);
+    color:#0F0E22;
+    font-family:'Bebas Neue', sans-serif;
+    font-size:18px;
+    letter-spacing:0.05em;
+  }
+  .upload-btn:hover{ filter:brightness(1.05); }
+
+  @media (max-width:480px){
+    h1{ font-size:36px; }
+    .card{ padding:22px 18px 26px; }
+    .field{ margin:0 6px 16px; }
+    .submit-btn{ width:calc(100% - 12px); margin-left:6px; margin-right:6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="clapper">
+    <div class="clapper-stripes"></div>
+    <div class="clapper-body">
+      <p class="eyebrow">Lights · Camera · Submit</p>
+      <h1>우리 반 영화 제출</h1>
+      <p class="subtitle">모둠 영화 정보를 입력하고 제출해주세요 🎬</p>
+    </div>
+  </div>
+
+  <div class="stub-divider"><span class="stub-dash"></span></div>
+
+  <div class="card">
+
+    <form id="gform" novalidate
+      action="https://docs.google.com/forms/d/e/1FAIpQLSdTA25fGE56_0pJlJokQ9ktp6wweGANUc_pxlmG739aEtyy5A/formResponse"
+      method="POST" target="hidden_iframe">
+
+      <div class="field" data-field="class">
+        <p class="scene-label">Scene 01</p>
+        <label class="field-title" for="f-class">몇 반인가요?</label>
+        <input type="text" id="f-class" name="entry.1276286344" placeholder="예: 3반" autocomplete="off">
+        <p class="error-msg">반을 입력해주세요</p>
+      </div>
+
+      <div class="field" data-field="group">
+        <p class="scene-label">Scene 02</p>
+        <label class="field-title" for="f-group">몇 모둠인가요?</label>
+        <input type="text" id="f-group" name="entry.867193437" placeholder="예: 2모둠" autocomplete="off" inputmode="numeric">
+        <p class="error-msg">모둠 번호를 입력해주세요</p>
+      </div>
+
+      <div class="field" data-field="title">
+        <p class="scene-label">Scene 03</p>
+        <label class="field-title" for="f-title">영화 제목을 입력해주세요</label>
+        <input type="text" id="f-title" name="entry.1435235340" placeholder="영화 제목" autocomplete="off">
+        <p class="error-msg">영화 제목을 입력해주세요</p>
+      </div>
+
+      <div class="field" data-field="members">
+        <p class="scene-label">Scene 04</p>
+        <label class="field-title" for="f-members">모둠원을 적어주세요 (학번과 이름)</label>
+        <textarea id="f-members" name="entry.1597934155" placeholder="예:&#10;10101 홍길동&#10;10102 김철수"></textarea>
+        <p class="error-msg">모둠원을 입력해주세요</p>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">제출하기</button>
+      <p class="note">※ 영화 파일은 이 단계에서는 올라가지 않아요. 제출 후 나오는 버튼으로 이어서 업로드해주세요.</p>
+    </form>
+
+    <div class="success" id="success">
+      <div class="check">✓</div>
+      <h2>제출 완료!</h2>
+      <p>반 · 모둠 · 영화 제목 · 모둠원 정보가 저장됐어요.<br>이제 마지막으로 영화 파일만 올려주면 끝!</p>
+      <a href="#" id="upload-link" class="upload-btn" target="_blank" rel="noopener">🎬 영화 파일 올리러 가기</a>
+    </div>
+
+  </div>
+</div>
+
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+<script>
+  const FORM_ID = "1FAIpQLSdTA25fGE56_0pJlJokQ9ktp6wweGANUc_pxlmG739aEtyy5A";
+  const VIEW_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform";
+
+  const form = document.getElementById('gform');
+  const iframe = document.getElementById('hidden_iframe');
+  const submitBtn = document.getElementById('submit-btn');
+  const successBox = document.getElementById('success');
+  const uploadLink = document.getElementById('upload-link');
+
+  let justSubmitted = false;
+
+  function fields(){
+    return [
+      { el: document.getElementById('f-class'), wrap: document.querySelector('[data-field="class"]') },
+      { el: document.getElementById('f-group'), wrap: document.querySelector('[data-field="group"]') },
+      { el: document.getElementById('f-title'), wrap: document.querySelector('[data-field="title"]') },
+      { el: document.getElementById('f-members'), wrap: document.querySelector('[data-field="members"]') },
+    ];
+  }
+
+  function validate(){
+    let ok = true;
+    fields().forEach(f => {
+      const val = f.el.value.trim();
+      if(!val){
+        f.wrap.classList.add('invalid');
+        ok = false;
+      } else {
+        f.wrap.classList.remove('invalid');
+      }
+    });
+    return ok;
+  }
+
+  fields().forEach(f => {
+    f.el.addEventListener('input', () => {
+      if(f.el.value.trim()) f.wrap.classList.remove('invalid');
+    });
+  });
+
+  form.addEventListener('submit', (e) => {
+    if(!validate()){
+      e.preventDefault();
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = '제출 중...';
+    justSubmitted = true;
+    console.log('[form] 유효성 검사 통과, 구글 폼으로 전송 중...');
+
+    // build prefill link for the follow-up file upload step
+    const params = new URLSearchParams();
+    params.set('usp', 'pp_url');
+    params.set('entry.1276286344', document.getElementById('f-class').value.trim());
+    params.set('entry.867193437', document.getElementById('f-group').value.trim());
+    params.set('entry.1435235340', document.getElementById('f-title').value.trim());
+    params.set('entry.1597934155', document.getElementById('f-members').value.trim());
+    uploadLink.href = VIEW_URL + '?' + params.toString();
+
+    // Don't wait for the hidden iframe's load event — some browsers
+    // (especially when the page is opened as a local file, or Safari)
+    // won't reliably fire it for a cross-origin POST. Just show the
+    // success screen after a short fixed delay, giving the background
+    // submission time to complete.
+    setTimeout(() => {
+      console.log('[form] 완료 화면으로 전환');
+      showSuccess();
+    }, 900);
+  });
+
+  function showSuccess(){
+    justSubmitted = false;
+    form.style.display = 'none';
+    successBox.classList.add('show');
+  }
+</script>
+
+</body>
+</html>
